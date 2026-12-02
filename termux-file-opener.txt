@@ -155,6 +155,7 @@ class ShowMenu(App):
             "--downloader-args", "aria2c:-x 16 -k 1M",
             *formatos[choice],
             "-o", output_template,
+            "--print", "after_move:filepath"
             url
         ]
         barra.update(progress=0)
@@ -168,7 +169,7 @@ class ShowMenu(App):
                 stderr=asyncio.subprocess.STDOUT
             )
             buffer = ""
-            
+            video_dest = ""
             while True:
                 
                 bloco = await self.processo.stdout.read(1024)
@@ -185,6 +186,7 @@ class ShowMenu(App):
                 buffer = partes.pop()
 
                 for texto in partes:
+                    video_dest = texto
                     resultado = re.search(
                         r"\(([\d.]+)%\).*?DL:([\d.]+)([KMGT]?i?B).*?ETA:([\w:-]+)",
                         texto
@@ -220,7 +222,8 @@ class ShowMenu(App):
                     subprocess.Popen([
                         "termux-notification",
                         "--content", "Download concluído!",
-                        "--vibrate", "500,1000,200"
+                        "--vibrate", "500,1000,200",
+                        "--action" , f"termux-share -a send -t video/mp4 '{video_dest}'"
                     ])
                 except:
                     pass
